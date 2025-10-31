@@ -35,7 +35,7 @@ run_tests:
     - apk add --no-cache chromium
     - export CHROME_BIN=/usr/bin/chromium-browser
   script:
-    - npm run test -- --watch=false --browsers=ChromeHeadlessCI
+    - npm run test -- --watch=false --browsers=ChromeHeadless --no-sandbox --disable-gpu
   dependencies:
     - install_dependencies
   artifacts:
