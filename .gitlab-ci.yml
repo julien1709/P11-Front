@@ -33,8 +33,35 @@ run_tests:
   image: node:${NODE_VERSION}-alpine
   before_script:
     - apk add --no-cache chromium
+    - export CHROME_BIN=/usr/bin/chromium-browser
+    # Générer karma.conf.js minimal UNIQUEMENT pour le CI
+    - |
+      cat > karma.conf.js << 'EOF'
+      process.env.CHROME_BIN = require('puppeteer').executablePath();
+      module.exports = function (config) {
+        config.set({
+          basePath: '',
+          frameworks: ['jasmine', '@angular-devkit/build-angular'],
+          plugins: [
+            require('karma-jasmine'),
+            require('karma-chrome-launcher'),
+            require('karma-jasmine-html-reporter'),
+            require('karma-coverage'),
+            require('@angular-devkit/build-angular/plugins/karma')
+          ],
+          customLaunchers: {
+            ChromeHeadlessCI: {
+              base: 'ChromeHeadless',
+              flags: ['--no-sandbox', '--disable-gpu']
+            }
+          },
+          browsers: ['ChromeHeadlessCI'],
+          singleRun: true
+        });
+      };
+      EOF
   script:
-    - CHROME_BIN=/usr/bin/chromium-browser npm run test -- --watch=false --browsers=ChromeHeadless --no-sandbox
+    - npm run test -- --browsers=ChromeHeadlessCI
   dependencies:
     - install_dependencies
   artifacts:
