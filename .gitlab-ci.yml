@@ -1,0 +1,77 @@
+stages:
+  - install
+  - test
+  - build
+  - docker
+
+variables:
+  NODE_VERSION: "20.12.2"
+  ANGULAR_ENV: "production"
+  IMAGE_NAME: "$CI_REGISTRY_IMAGE:$CI_COMMIT_REF_SLUG"
+
+cache:
+  key: ${CI_COMMIT_REF_SLUG}
+  paths:
+    - node_modules/
+  policy: pull-push
+
+# 1️⃣ INSTALLATION DES DÉPENDANCES
+install_dependencies:
+  stage: install
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - echo "Installing dependencies..."
+    - npm ci
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1h
+
+# 2️⃣ TESTS UNITAIRES
+run_tests:
+  stage: test
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - npm run test -- --watch=false --browsers=ChromeHeadless
+  dependencies:
+    - install_dependencies
+  artifacts:
+    when: always
+    paths:
+      - coverage/
+    expire_in: 1 day
+
+# 3️⃣ BUILD ANGULAR
+build_angular:
+  stage: build
+  image: node:${NODE_VERSION}-alpine
+  script:
+    - npm run build -- --configuration=${ANGULAR_ENV}
+  dependencies:
+    - install_dependencies
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week
+
+# 4️⃣ BUILD DOCKER IMAGE
+docker_build:
+  stage: docker
+  image: docker:27.0.2
+  services:
+    - docker:27.0.2-dind
+  variables:
+    DOCKER_DRIVER: overlay2
+  before_script:
+    - echo "Logging into GitLab container registry..."
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" "$CI_REGISTRY" --password-stdin
+  script:
+    - echo "Building Docker image..."
+    - docker build -t "$IMAGE_NAME" .
+    - docker push "$IMAGE_NAME"
+  dependencies:
+    - build_angular
+  only:
+    - main
+    - master
+    - tags
