@@ -81,7 +81,7 @@
           },
           "configurations": {
             "ci": {
-              "browsers": "ChromeHeadless",
+              "browsers": "ChromeHeadlessCI",
               "codeCoverage": true,
               "karmaConfig": "karma.ci.conf.js"
             }
