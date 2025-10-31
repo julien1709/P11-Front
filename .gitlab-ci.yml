@@ -28,15 +28,61 @@ install_dependencies:
     expire_in: 1h
 
 # 2️⃣ TESTS UNITAIRES
+# 2️⃣ TESTS UNITAIRES
 run_tests:
   stage: test
   image: node:${NODE_VERSION}-alpine
   before_script:
     - apk add --no-cache chromium
     - export CHROME_BIN=/usr/bin/chromium-browser
-    - export CHROMIUM_FLAGS="--no-sandbox --disable-gpu --disable-dev-shm-usage"
+    # Créer un karma.conf.js minimal pour CI uniquement
+    - |
+      cat > karma.conf.js << 'EOF'
+      module.exports = function(config) {
+        config.set({
+          basePath: '',
+          frameworks: ['jasmine', '@angular-devkit/build-angular'],
+          plugins: [
+            require('karma-jasmine'),
+            require('karma-chrome-launcher'),
+            require('karma-jasmine-html-reporter'),
+            require('karma-coverage'),
+            require('@angular-devkit/build-angular/plugins/karma')
+          ],
+          client: {
+            jasmine: {},
+            clearContext: false
+          },
+          jasmineHtmlReporter: {
+            suppressAll: true
+          },
+          coverageReporter: {
+            dir: require('path').join(__dirname, './coverage'),
+            subdir: '.',
+            reporters: [
+              { type: 'html' },
+              { type: 'text-summary' }
+            ]
+          },
+          reporters: ['progress', 'kjhtml'],
+          browsers: ['ChromeHeadlessCI'],
+          customLaunchers: {
+            ChromeHeadlessCI: {
+              base: 'ChromeHeadless',
+              flags: [
+                '--no-sandbox',
+                '--disable-gpu',
+                '--disable-dev-shm-usage'
+              ]
+            }
+          },
+          restartOnFileChange: true,
+          singleRun: false
+        });
+      };
+      EOF
   script:
-    - npm run test --watch=false --browsers=ChromeHeadless
+    - npm run test -- --watch=false --browsers=ChromeHeadlessCI
   dependencies:
     - install_dependencies
   artifacts:
