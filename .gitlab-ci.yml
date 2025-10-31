@@ -37,7 +37,6 @@ run_tests:
     # Générer karma.conf.js minimal UNIQUEMENT pour le CI
     - |
       cat > karma.conf.js << 'EOF'
-      process.env.CHROME_BIN = require('puppeteer').executablePath();
       module.exports = function (config) {
         config.set({
           basePath: '',
@@ -49,19 +48,39 @@ run_tests:
             require('karma-coverage'),
             require('@angular-devkit/build-angular/plugins/karma')
           ],
+          client: {
+            clearContext: false
+          },
+          coverageReporter: {
+            dir: require('path').join(__dirname, './coverage'),
+            subdir: '.',
+            reporters: [
+              { type: 'html' },
+              { type: 'text-summary' },
+              { type: 'lcovonly' }
+            ]
+          },
+          reporters: ['progress', 'kjhtml'],
+          browsers: ['ChromeHeadlessCI'],
           customLaunchers: {
             ChromeHeadlessCI: {
               base: 'ChromeHeadless',
-              flags: ['--no-sandbox', '--disable-gpu']
+              flags: [
+                '--no-sandbox',
+                '--disable-gpu',
+                '--disable-dev-shm-usage',
+                '--disable-software-rasterizer',
+                '--disable-extensions'
+              ]
             }
           },
-          browsers: ['ChromeHeadlessCI'],
-          singleRun: true
+          restartOnFileChange: true,
+          singleRun: false
         });
       };
       EOF
   script:
-    - npm run test -- --browsers=ChromeHeadlessCI
+    - npm run test -- --watch=false --browsers=ChromeHeadlessCI
   dependencies:
     - install_dependencies
   artifacts:
