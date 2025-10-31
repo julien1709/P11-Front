@@ -78,6 +78,13 @@
             "styles": [
               "src/styles.css"
             ]
+          },
+          "configurations": {
+            "ci": {
+              "browsers": "ChromeHeadless",
+              "codeCoverage": true,
+              "karmaConfig": "karma.ci.conf.js"
+            }
           }
         }
       }
