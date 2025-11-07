@@ -44,6 +44,25 @@ run_tests:
       - coverage/
     expire_in: 1 day
 
+# --- Tests Cypress ---
+cypress:
+  stage: test
+  image: cypress/browsers:22.15.0
+  dependencies:
+    - build
+  script:
+    - echo "🧪 Lancement des tests Cypress..."
+    - npm ci
+    - npm start &
+    - npx wait-on http://localhost:4200
+    - npx cypress run --browser firefox
+  artifacts:
+    when: always
+    paths:
+      - cypress/videos/**/*.mp4
+      - cypress/screenshots/**/*.png
+    expire_in: 1 day
+
 # 3️⃣ BUILD ANGULAR
 build_angular:
   stage: build
