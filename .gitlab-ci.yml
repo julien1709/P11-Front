@@ -30,10 +30,14 @@ install_dependencies:
 # 2️⃣ TESTS UNITAIRES
 run_tests:
   stage: test
-  image: cypress/browsers:node20.11.1-chrome119
+  image: node:${NODE_VERSION}-alpine
+  before_script:
+    - apk add --no-cache chromium
+    - export CHROME_BIN=/usr/bin/chromium-browser
   script:
-    - npm ci
-    - npm run test -- --no-watch --no-progress --browsers=ChromeHeadlessCI --code-coverage
+    - npm run test:ci
+  dependencies:
+    - install_dependencies
   artifacts:
     when: always
     paths:
