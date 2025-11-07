@@ -75,8 +75,6 @@ docker_build:
     - echo "Building Docker image..."
     - docker build -t "$IMAGE_NAME" .
     - docker push "$IMAGE_NAME"
-  dependencies:
-    - build_angular
   only:
     - main
     - master
