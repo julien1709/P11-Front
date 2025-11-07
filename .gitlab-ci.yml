@@ -48,8 +48,6 @@ run_tests:
 cypress:
   stage: test
   image: cypress/browsers:22.15.0
-  dependencies:
-    - build
   script:
     - echo "🧪 Lancement des tests Cypress..."
     - npm ci
