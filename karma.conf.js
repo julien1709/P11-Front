@@ -40,7 +40,7 @@ module.exports = function (config) {
         logLevel: constants.LOG_INFO,
         autoWatch: true,
 
-        browsers: ['Chrome', 'ChromeHeadless', 'ChromeHeadlessCI'],
+        browsers: ['ChromeHeadlessCI'],
 
         // ✅ Compatible CI/CD — indispensable
         customLaunchers: {
