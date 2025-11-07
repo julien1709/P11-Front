@@ -1,7 +1,6 @@
 stages:
   - install
   - test
-  - build
   - docker
 
 variables:
@@ -61,20 +60,7 @@ cypress:
       - cypress/screenshots/**/*.png
     expire_in: 1 day
 
-# 3️⃣ BUILD ANGULAR
-build_angular:
-  stage: build
-  image: node:${NODE_VERSION}-alpine
-  script:
-    - npm run build -- --configuration=${ANGULAR_ENV}
-  dependencies:
-    - install_dependencies
-  artifacts:
-    paths:
-      - dist/
-    expire_in: 1 week
-
-# 4️⃣ BUILD DOCKER IMAGE
+# 3️⃣ BUILD DOCKER IMAGE
 docker_build:
   stage: docker
   image: docker:27.0.2
